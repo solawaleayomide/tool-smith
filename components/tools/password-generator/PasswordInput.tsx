@@ -1,4 +1,4 @@
-import type { PasswordOptions } from "@/lib/utils";
+import type { PasswordOptions } from "@/lib/passwordGeneratorUtils";
 
 type PasswordInputProps = {
   options: PasswordOptions;

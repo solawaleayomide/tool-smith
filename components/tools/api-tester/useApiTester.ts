@@ -2,21 +2,17 @@
 
 import { useState } from "react";
 import { useToast } from "@/components/Layout";
-
-export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
-export type HeaderRow = { id: string; key: string; value: string };
-export type ResponseState = {
-  status: number;
-  body: string;
-  headers: Array<[string, string]>;
-};
+import {
+  createHeaderRow,
+  type HeaderRow,
+  type HttpMethod,
+  type ResponseState,
+} from "@/lib/apiTesterUtils";
 
 export function useApiTester() {
   const [method, setMethod] = useState<HttpMethod>("GET");
   const [url, setUrl] = useState("https://jsonplaceholder.typicode.com/todos/1");
-  const [headers, setHeaders] = useState<HeaderRow[]>([
-    { id: "0", key: "", value: "" },
-  ]);
+  const [headers, setHeaders] = useState<HeaderRow[]>([createHeaderRow("0")]);
   const [body, setBody] = useState('{\n  "name": "DevBox"\n}');
   const [response, setResponse] = useState<ResponseState | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,17 +29,12 @@ export function useApiTester() {
 
   function removeHeader(id: string) {
     setHeaders((current) =>
-      current.length === 1
-        ? [{ id: "0", key: "", value: "" }]
-        : current.filter((item) => item.id !== id),
+      current.length === 1 ? [createHeaderRow("0")] : current.filter((item) => item.id !== id),
     );
   }
 
   function addHeader() {
-    setHeaders((current) => [
-      ...current,
-      { id: String(Date.now()), key: "", value: "" },
-    ]);
+    setHeaders((current) => [...current, createHeaderRow(String(Date.now()))]);
   }
 
   async function sendRequest() {

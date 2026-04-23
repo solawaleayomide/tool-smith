@@ -1,4 +1,4 @@
-import { createElement, type HTMLAttributes, type SVGProps } from "react";
+import { createElement, type SVGProps } from "react";
 
 export function cn(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -9,6 +9,8 @@ export type IconName =
   | "key"
   | "send"
   | "lock"
+  | "binary"
+  | "hash"
   | "copy"
   | "menu"
   | "close";
@@ -23,13 +25,20 @@ export const toolItems: ToolItem[] = [
   { title: "JSON Formatter", href: "/tools/json-formatter", icon: "braces" },
   { title: "JWT Decoder", href: "/tools/jwt-decoder", icon: "key" },
   { title: "API Tester", href: "/tools/api-tester", icon: "send" },
-  { title: "Password Generator", href: "/tools/password-generator", icon: "lock" },
+  {
+    title: "Password Generator",
+    href: "/tools/password-generator",
+    icon: "lock",
+  },
+  { title: "Base64", href: "/tools/base-64", icon: "binary" },
+  { title: "UUID Generator", href: "/tools/uuid-generator", icon: "hash" },
 ];
 
 export function getToolFromPath(pathname: string) {
   return (
-    toolItems.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)) ??
-    toolItems[0]
+    toolItems.find(
+      (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+    ) ?? toolItems[0]
   );
 }
 
@@ -78,15 +87,41 @@ export function Icon({
       return createElement(
         "svg",
         baseProps,
-        createElement("rect", { x: "5", y: "11", width: "14", height: "10", rx: "1" }),
+        createElement("rect", {
+          x: "5",
+          y: "11",
+          width: "14",
+          height: "10",
+          rx: "1",
+        }),
         createElement("path", { d: "M8 11V7a4 4 0 1 1 8 0v4" }),
+      );
+    case "binary":
+      return createElement(
+        "svg",
+        baseProps,
+        createElement("path", { d: "M7 5h4v4H7zM7 15h4v4H7zM13 5h4v14h-4" }),
+      );
+    case "hash":
+      return createElement(
+        "svg",
+        baseProps,
+        createElement("path", { d: "M9 4 7 20M17 4 15 20M4 9h16M3 15h16" }),
       );
     case "copy":
       return createElement(
         "svg",
         baseProps,
-        createElement("rect", { x: "9", y: "9", width: "10", height: "10", rx: "1" }),
-        createElement("path", { d: "M6 15H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1" }),
+        createElement("rect", {
+          x: "9",
+          y: "9",
+          width: "10",
+          height: "10",
+          rx: "1",
+        }),
+        createElement("path", {
+          d: "M6 15H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1",
+        }),
       );
     case "menu":
       return createElement(
@@ -105,100 +140,6 @@ export function Icon({
   }
 }
 
-export function formatJson(input: string) {
-  return JSON.stringify(JSON.parse(input), null, 2);
-}
-
-export function minifyJson(input: string) {
-  return JSON.stringify(JSON.parse(input));
-}
-
-export function decodeJwtToken(token: string) {
-  const parts = token.trim().split(".");
-
-  if (parts.length < 2) {
-    throw new Error("A JWT must contain both header and payload segments.");
-  }
-
-  const decodePart = (value: string) => {
-    const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
-    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
-    const bytes = Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
-    return JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>;
-  };
-
-  const header = decodePart(parts[0]);
-  const payload = decodePart(parts[1]);
-  const exp = typeof payload.exp === "number" ? payload.exp : null;
-
-  return {
-    header,
-    payload,
-    expiry: exp ? new Date(exp * 1000).toLocaleString() : null,
-  };
-}
-
-export type PasswordOptions = {
-  length: number;
-  uppercase: boolean;
-  lowercase: boolean;
-  numbers: boolean;
-  symbols: boolean;
-};
-
-const passwordSets = {
-  uppercase: "ABCDEFGHJKLMNPQRSTUVWXYZ",
-  lowercase: "abcdefghijkmnopqrstuvwxyz",
-  numbers: "23456789",
-  symbols: "!@#$%^&*()-_=+[]{}:;,.?",
-} as const;
-
-function randomIndex(max: number) {
-  const array = new Uint32Array(1);
-  crypto.getRandomValues(array);
-  return array[0] % max;
-}
-
-export function generatePassword(options: PasswordOptions) {
-  const enabled = Object.entries(passwordSets).filter(
-    ([key]) => options[key as keyof typeof passwordSets],
-  );
-
-  if (!enabled.length) {
-    throw new Error("Enable at least one character set.");
-  }
-
-  const combined = enabled.map(([, chars]) => chars).join("");
-  const chars = enabled.map(([, chars]) => chars[randomIndex(chars.length)]);
-
-  while (chars.length < options.length) {
-    chars.push(combined[randomIndex(combined.length)]);
-  }
-
-  for (let index = chars.length - 1; index > 0; index -= 1) {
-    const swap = randomIndex(index + 1);
-    [chars[index], chars[swap]] = [chars[swap], chars[index]];
-  }
-
-  return chars.join("");
-}
-
-export function getPasswordStrength(options: PasswordOptions) {
-  let score = 0;
-  if (options.length >= 12) score += 1;
-  if (options.length >= 18) score += 1;
-  if (options.uppercase) score += 1;
-  if (options.lowercase) score += 1;
-  if (options.numbers) score += 1;
-  if (options.symbols) score += 1;
-
-  if (score <= 2) return "Weak";
-  if (score <= 4) return "Medium";
-  return "Strong";
-}
-
 export async function copyText(value: string) {
   await navigator.clipboard.writeText(value);
 }
-
-export type DivProps = HTMLAttributes<HTMLDivElement>;

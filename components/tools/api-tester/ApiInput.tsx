@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/Button";
+import type { HeaderRow } from "@/lib/apiTesterUtils";
 import { Input, inputStyles } from "@/components/ui/Input";
 import { cn } from "@/lib/utils";
-import type { HeaderRow } from "@/components/tools/api-tester/useApiTester";
 
 type ApiInputProps = {
   headers: HeaderRow[];

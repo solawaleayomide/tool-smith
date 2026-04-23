@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useToast } from "@/components/Layout";
-import { decodeJwtToken } from "@/lib/utils";
+import { decodeJwtToken } from "@/lib/jwtDecoderUtils";
 
 const sampleJwt =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZXZib3giLCJyb2xlIjoiZW5naW5lZXIiLCJleHAiOjE5MjQ5OTIwMDB9.signature";

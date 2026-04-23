@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { useToast } from "@/components/Layout";
+import { copyText } from "@/lib/utils";
 import {
-  copyText,
   generatePassword,
   getPasswordStrength,
   type PasswordOptions,
-} from "@/lib/utils";
+} from "@/lib/passwordGeneratorUtils";
 
 const initialOptions: PasswordOptions = {
   length: 16,

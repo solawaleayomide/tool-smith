@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { httpMethods, type HttpMethod } from "@/lib/apiTesterUtils";
 import { Icon } from "@/lib/utils";
-import type { HttpMethod } from "@/components/tools/api-tester/useApiTester";
 
 type ApiActionsProps = {
   method: HttpMethod;
@@ -27,10 +27,9 @@ export default function ApiActions({
         onChange={(event) => onMethodChange(event.target.value as HttpMethod)}
         className="h-9 w-full rounded border border-zinc-800 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus:border-zinc-600"
       >
-        <option>GET</option>
-        <option>POST</option>
-        <option>PUT</option>
-        <option>DELETE</option>
+        {httpMethods.map((item) => (
+          <option key={item}>{item}</option>
+        ))}
       </select>
       <Input
         value={url}

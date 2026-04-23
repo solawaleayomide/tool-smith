@@ -1,4 +1,4 @@
-import type { ResponseState } from "@/components/tools/api-tester/useApiTester";
+import type { ResponseState } from "@/lib/apiTesterUtils";
 
 type ApiOutputProps = {
   response: ResponseState | null;

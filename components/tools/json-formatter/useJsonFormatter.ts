@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useToast } from "@/components/Layout";
-import { copyText, formatJson, minifyJson } from "@/lib/utils";
+import { copyText } from "@/lib/utils";
+import { formatJson, minifyJson } from "@/lib/jsonFormatterUtils";
 
-const sampleInput = `{
+const sampleInput = `{ 
   "app": "DevBox",
   "mode": "production",
   "tools": ["json", "jwt", "api", "password"],
@@ -30,7 +31,8 @@ export function useJsonFormatter() {
 
   function runAction(action: "format" | "minify") {
     try {
-      const nextOutput = action === "format" ? formatJson(input) : minifyJson(input);
+      const nextOutput =
+        action === "format" ? formatJson(input) : minifyJson(input);
       setOutput(nextOutput);
       setError(null);
       showToast(action === "format" ? "JSON formatted" : "JSON minified");
